@@ -2,7 +2,6 @@ import datetime as dt
 import html
 import json
 import math
-import os
 import re
 import time
 import xml.etree.ElementTree as ET
@@ -212,7 +211,6 @@ html, body, [class*="css"] {
   color: var(--text) !important;
 }
 
-/* 기본 장식/푸터 숨김 (사이드바 토글 버튼은 모바일 접근성을 위해 유지) */
 #MainMenu, footer, [data-testid="stDecoration"], .stDeployButton {
   display: none !important;
   visibility: hidden !important;
@@ -231,7 +229,6 @@ button[data-testid="baseButton-headerNoPadding"], [data-testid="collapsedControl
   max-width: 1180px !important;
 }
 
-/* 사이드바 토스 다크 스타일 */
 section[data-testid="stSidebar"] {
   background-color: #14151A !important;
   border-right: 1px solid var(--border) !important;
@@ -243,7 +240,6 @@ section[data-testid="stSidebar"] hr {
   border-color: var(--border) !important;
 }
 
-/* 입력창 & 버튼 */
 div[data-baseweb="input"] > div, div[data-baseweb="base-input"] > div, div[data-baseweb="select"] > div {
   background-color: var(--surface-2) !important;
   border: 1px solid var(--border) !important;
@@ -278,7 +274,6 @@ div[data-baseweb="input"] input::placeholder {
   background-color: #2272EB !important;
 }
 
-/* 라디오 버튼을 토스형 세그먼트/필 탭으로 변환 */
 div[role="radiogroup"] {
   display: flex !important;
   flex-wrap: wrap !important;
@@ -316,7 +311,6 @@ div[role="radiogroup"] > label:has(input:checked) p {
   color: #FFFFFF !important;
 }
 
-/* Expander */
 div[data-testid="stExpander"] {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
@@ -332,7 +326,6 @@ div[data-testid="stDataFrame"] {
   overflow: hidden;
 }
 
-/* 커스텀 카드 & 헤더 */
 .app-brand {
   display: flex;
   align-items: center;
@@ -392,7 +385,6 @@ div[data-testid="stDataFrame"] {
   line-height: 1.4;
 }
 
-/* 8대 지표 카드 반응형 그리드 */
 .ticker-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -462,7 +454,6 @@ div[data-testid="stDataFrame"] {
   font-size: 0.72rem;
 }
 
-/* 종목 헤더 카드 */
 .hero-card {
   background: linear-gradient(145deg, #171820 0%, #14151B 100%);
   border: 1px solid var(--border);
@@ -513,7 +504,6 @@ div[data-testid="stDataFrame"] {
   color: var(--text-sub);
 }
 
-/* 신호등 판정 배너 */
 .verdict-box {
   border-radius: 18px;
   padding: 15px 18px;
@@ -545,7 +535,6 @@ div[data-testid="stDataFrame"] {
   line-height: 1.5;
 }
 
-/* 점수 분해 게이지 */
 .pillar-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -584,7 +573,6 @@ div[data-testid="stDataFrame"] {
   border-radius: 999px;
 }
 
-/* 가격 전략 5칸 그리드 */
 .plan-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -614,7 +602,6 @@ div[data-testid="stDataFrame"] {
   margin-top: 3px;
 }
 
-/* 핵심 기술적 지표 6칸 그리드 */
 .tech-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -645,7 +632,6 @@ div[data-testid="stDataFrame"] {
   line-height: 1.35;
 }
 
-/* 진단 리스트 박스 */
 .diag-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -676,7 +662,6 @@ div[data-testid="stDataFrame"] {
   margin-right: 6px;
 }
 
-/* 레버리지 주의 배너 */
 .lev-warn {
   background: rgba(245, 158, 11, 0.10);
   border: 1px solid rgba(245, 158, 11, 0.32);
@@ -688,7 +673,6 @@ div[data-testid="stDataFrame"] {
   line-height: 1.45;
 }
 
-/* 신호판/뉴스/공시 카드 */
 .item-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -736,7 +720,6 @@ div[data-testid="stDataFrame"] {
   text-align: center;
 }
 
-/* 모바일 최적화 */
 @media (max-width: 768px) {
   .block-container {
     padding-top: 1.8rem !important;
@@ -849,7 +832,6 @@ def init_state() -> None:
 
 init_state()
 
-# 버튼 클릭으로 탭/종목을 바꿀 때 위젯 생성 전에 안전하게 반영
 if "pending_nav_tab" in st.session_state:
     st.session_state["active_tab"] = st.session_state.pop("pending_nav_tab")
 if "pending_select_item" in st.session_state:
@@ -965,7 +947,6 @@ def clean_ohlcv(df: pd.DataFrame) -> pd.DataFrame:
     out = out[out.index.notna()]
     if getattr(out.index, "tz", None) is not None:
         out.index = out.index.tz_localize(None)
-    # KRX 거래정지 등 0원 이상치 정화
     valid_mask = (out["Open"] > 0) & (out["High"] > 0) & (out["Low"] > 0) & (out["Close"] > 0)
     out = out[valid_mask]
     out["Volume"] = out["Volume"].fillna(0.0).clip(lower=0.0)
@@ -1104,7 +1085,6 @@ def fetch_upbit_candles(market: str, tf_code: str = "1d", max_bars: int = 400) -
 def fetch_ohlcv(symbol: str, market: str, tf_code: str = "1d") -> Tuple[pd.DataFrame, str]:
     sym = symbol.strip().upper()
     mkt = (market or "US").upper()
-    # 업비트 코인은 공식 API로 일/주/월봉 직접 수집 (월봉 최대 ~16년치 지원)
     if mkt == "COIN" or sym.startswith("KRW-"):
         target_sym = sym if sym.startswith("KRW-") else f"KRW-{sym}"
         max_b = 420 if tf_code == "1d" else (220 if tf_code == "1wk" else 200)
@@ -1125,7 +1105,6 @@ def fetch_ohlcv(symbol: str, market: str, tf_code: str = "1d") -> Tuple[pd.DataF
             final_cur = "INDEX" if (mkt == "INDEX" or sym.startswith("^")) else (cur or market_currency(mkt, sym))
             return df, final_cur
 
-    # FinanceDataReader 폴백 (주로 국내주식·해외 일봉)
     if fdr is not None:
         try:
             start_dt = (dt.date.today() - dt.timedelta(days=1100 if tf_code == "1d" else 3650)).isoformat()
@@ -1156,7 +1135,6 @@ def resample_ohlcv(df: pd.DataFrame, period: str) -> pd.DataFrame:
             "Volume": grouped["Volume"].sum(),
         }
     ).dropna(subset=["Open", "High", "Low", "Close"])
-    # 실제 마지막 거래일 유지
     last_dates = df.groupby(df.index.to_period(period)).apply(lambda g: g.index.max())
     if len(last_dates) == len(out):
         out.index = pd.DatetimeIndex(last_dates.values)
@@ -1191,7 +1169,6 @@ def resolve_symbol(raw_query: str) -> Dict[str, str]:
     if q_up.startswith("^"):
         return {"symbol": q_up, "label": q_up, "market": "INDEX"}
 
-    # 업비트 한글/영문 마켓 검색
     upbit_mkts = get_upbit_markets()
     for m in upbit_mkts:
         code = m.get("market", "")
@@ -1201,19 +1178,18 @@ def resolve_symbol(raw_query: str) -> Dict[str, str]:
         if q == kn or q_nospace == re.sub(r"\s+", "", kn).upper() or q_up == en.upper() or q_up == short:
             return {"symbol": code, "label": f"{kn} ({code})", "market": "COIN"}
 
-    # KRX 한글명 검색
     krx = get_krx_listing()
     if not krx.empty:
-        exact = krx[krx["Name"].str.upper() == q_up]
+        names_upper = krx["Name"].fillna("").astype(str).str.upper()
+        exact = krx[names_upper == q_up]
         if not exact.empty:
             row = exact.iloc[0]
             return {"symbol": row["Code"], "label": f"{row['Name']} ({row['Code']})", "market": "KR"}
-        part = krx[krx["Name"].str.contains(re.escape(q), case=False, na=False)]
+        part = krx[krx["Name"].fillna("").astype(str).str.contains(re.escape(q), case=False, na=False)]
         if not part.empty:
             row = part.iloc[0]
             return {"symbol": row["Code"], "label": f"{row['Name']} ({row['Code']})", "market": "KR"}
 
-    # 업비트 부분 일치 (한글 2글자 이상)
     if len(q) >= 2:
         for m in upbit_mkts:
             kn = m.get("korean_name", "")
@@ -1221,12 +1197,10 @@ def resolve_symbol(raw_query: str) -> Dict[str, str]:
                 code = m.get("market", "")
                 return {"symbol": code, "label": f"{kn} ({code})", "market": "COIN"}
 
-    # 영문 티커 그대로 입력된 경우
     if re.fullmatch(r"[A-Z0-9.\-^=]{1,12}", q_up):
         mkt = "INDEX" if q_up.startswith("^") else ("JP" if q_up.endswith(".T") else "US")
         return {"symbol": q_up, "label": q_up, "market": mkt}
 
-    # Yahoo Finance 검색 API 폴백
     try:
         resp = requests.get(
             "https://query1.finance.yahoo.com/v1/finance/search",
@@ -1296,13 +1270,11 @@ def fetch_market_overview() -> Dict:
             "date": df.index[-1].strftime("%m-%d"),
         }
 
-    # 시장 날씨 판정
     sp_ok = data["sp500"]["above20"]
     nq_ok = data["nasdaq"]["above20"]
     vix_val = data["vix"]["value"]
     kp_ok = data["kospi"]["above20"]
 
-    score_delta = 0
     if sp_ok is True and nq_ok is True and (vix_val is None or vix_val < 22):
         level = "맑음"
         color = "#20C997"
@@ -1332,7 +1304,7 @@ def fetch_market_overview() -> Dict:
 
 
 # ==============================================================================
-# 6. 정밀 차트 분석 엔진 (Wilder RSI, BB ddof=0, ATR, ADX, 다이버전스, 일목, 피보나치)
+# 6. 정밀 차트 분석 엔진
 # ==============================================================================
 def calc_indicators(
     df: pd.DataFrame,
@@ -1353,7 +1325,6 @@ def calc_indicators(
     for p in ma_periods:
         out[f"MA{p}"] = close.rolling(p, min_periods=p).mean()
 
-    # 볼린저밴드 (TradingView / HTS 표준 모표준편차 ddof=0)
     bb_mid = close.rolling(bb_period, min_periods=bb_period).mean()
     bb_sd = close.rolling(bb_period, min_periods=bb_period).std(ddof=0)
     out["BB_Mid"] = bb_mid
@@ -1363,7 +1334,6 @@ def calc_indicators(
     out["BB_PctB"] = np.where(bb_width > 0, (close - out["BB_Low"]) / bb_width * 100.0, np.nan)
     out["BB_BW"] = np.where(bb_mid > 0, bb_width / bb_mid * 100.0, np.nan)
 
-    # RSI (Wilder 방식)
     delta = close.diff()
     gain = delta.clip(lower=0.0)
     loss = -delta.clip(upper=0.0)
@@ -1374,20 +1344,17 @@ def calc_indicators(
     rsi = rsi.where(avg_loss > 0, np.where(avg_gain > 0, 100.0, 50.0))
     out["RSI"] = rsi
 
-    # MACD
     ema_f = close.ewm(span=macd_fast, adjust=False).mean()
     ema_s = close.ewm(span=macd_slow, adjust=False).mean()
     out["MACD"] = ema_f - ema_s
     out["MACD_Sig"] = out["MACD"].ewm(span=macd_signal, adjust=False).mean()
     out["MACD_Hist"] = out["MACD"] - out["MACD_Sig"]
 
-    # ATR (14, Wilder)
     prev_c = close.shift(1)
     tr = pd.concat([(high - low), (high - prev_c).abs(), (low - prev_c).abs()], axis=1).max(axis=1)
     out["ATR"] = tr.ewm(alpha=1.0 / 14, min_periods=14, adjust=False).mean()
     out["ATR_Pct"] = np.where(close > 0, out["ATR"] / close * 100.0, np.nan)
 
-    # ADX (14, Wilder)
     up_move = high.diff()
     down_move = -low.diff()
     plus_dm = np.where((up_move > down_move) & (up_move > 0), up_move, 0.0)
@@ -1400,16 +1367,13 @@ def calc_indicators(
     out["Minus_DI"] = m_di
     out["ADX"] = dx.ewm(alpha=1.0 / 14, min_periods=14, adjust=False).mean()
 
-    # 거래량 20일 평균 (정석: 직전 20일 shift(1) 기준으로 오늘 수치가 평균을 희석하지 않도록 교정)
     out["Vol_MA20_Prev"] = vol.shift(1).rolling(20, min_periods=5).mean()
 
-    # 일목균형표 (9, 26, 52) 현재 위치 판독용 선행스팬
     tenkan = (high.rolling(9).max() + low.rolling(9).min()) / 2.0
     kijun = (high.rolling(26).max() + low.rolling(26).min()) / 2.0
     out["Ichi_A"] = ((tenkan + kijun) / 2.0).shift(26)
     out["Ichi_B"] = ((high.rolling(52).max() + low.rolling(52).min()) / 2.0).shift(26)
 
-    # 20일선 돌파/이탈 & MACD 골든/데드크로스 이벤트
     if "MA20" in out.columns:
         prev_above = close.shift(1) >= out["MA20"].shift(1)
         curr_above = close >= out["MA20"]
@@ -1438,12 +1402,9 @@ def compute_volume_ratio(df: pd.DataFrame, market: str, tf_code: str) -> Tuple[O
     if prev_avg <= 0:
         return None, "거래량 정보 없음"
 
-    # 일봉에서 진행 중인 봉일 때 경과시간 비례 환산
     if tf_code == "1d" and last_dt == now_kst.date():
-        elapsed_frac = 1.0
         mkt = (market or "US").upper()
         if mkt == "COIN":
-            # 업비트 일봉은 매일 09:00 KST 초기화
             start_today = now_kst.replace(hour=9, minute=0, second=0, microsecond=0)
             if now_kst < start_today:
                 start_today -= dt.timedelta(days=1)
@@ -1530,7 +1491,6 @@ def analyze_symbol(
         macd_signal=macd_signal,
     )
 
-    # 주봉 2중 검증용 데이터
     raw_weekly, _ = fetch_ohlcv(symbol, market, tf_code="1wk")
     if raw_weekly.empty or len(raw_weekly) < 15:
         raw_weekly = resample_ohlcv(raw_daily, "W")
@@ -1545,18 +1505,14 @@ def analyze_symbol(
     chg_pct = (close - prev_c) / prev_c * 100.0 if prev_c > 0 else 0.0
     last_date_str = df.index[-1].strftime("%Y-%m-%d")
 
-    ma5 = float(df["MA5"].iloc[-1]) if is_finite(df["MA5"].iloc[-1]) else None
-    ma10 = float(df["MA10"].iloc[-1]) if is_finite(df["MA10"].iloc[-1]) else None
     ma20 = float(df["MA20"].iloc[-1]) if is_finite(df["MA20"].iloc[-1]) else None
     ma60 = float(df["MA60"].iloc[-1]) if is_finite(df["MA60"].iloc[-1]) else None
-    ma120 = float(df["MA120"].iloc[-1]) if is_finite(df["MA120"].iloc[-1]) else None
     ma200 = float(df["MA200"].iloc[-1]) if is_finite(df["MA200"].iloc[-1]) else None
 
     ma20_disp = ((close - ma20) / ma20 * 100.0) if is_finite(ma20) and ma20 > 0 else None
     ma20_prev5 = float(df["MA20"].iloc[-6]) if len(df) >= 26 and is_finite(df["MA20"].iloc[-6]) else None
     ma20_slope = ((ma20 - ma20_prev5) / ma20_prev5 * 100.0) if is_finite(ma20) and is_finite(ma20_prev5) and ma20_prev5 > 0 else 0.0
 
-    # 20일선 위/아래 연속 일수
     above_ma20 = bool(is_finite(ma20) and close >= ma20)
     streak = 0
     if is_finite(ma20):
@@ -1571,7 +1527,6 @@ def analyze_symbol(
             else:
                 break
 
-    # 주봉 추세 판독
     w_trend = "판별 불가"
     w_above20 = None
     w_rsi = None
@@ -1590,7 +1545,6 @@ def analyze_symbol(
         else:
             w_trend = "조정·횡보"
 
-    # 보조지표 현재값
     rsi = float(df["RSI"].iloc[-1]) if is_finite(df["RSI"].iloc[-1]) else None
     macd = float(df["MACD"].iloc[-1]) if is_finite(df["MACD"].iloc[-1]) else None
     macd_sig = float(df["MACD_Sig"].iloc[-1]) if is_finite(df["MACD_Sig"].iloc[-1]) else None
@@ -1615,7 +1569,6 @@ def analyze_symbol(
 
     vol_ratio, vol_note = compute_volume_ratio(df, market, "1d")
 
-    # 캔들 꼬리 분석 (긴 윗꼬리 설거지 / 긴 아래꼬리 매수세)
     rng = max(high_p - low_p, 1e-9)
     upper_wick_ratio = (high_p - max(open_p, close)) / rng
     lower_wick_ratio = (min(open_p, close) - low_p) / rng
@@ -1627,7 +1580,6 @@ def analyze_symbol(
     elif lower_wick_ratio >= 0.45 and (close >= open_p or chg_pct >= -1.0):
         tail_signal = "긴 아래꼬리 (저가 매수세 유입)"
 
-    # 일목 구름대 위치
     ichi_a = float(df["Ichi_A"].iloc[-1]) if is_finite(df["Ichi_A"].iloc[-1]) else None
     ichi_b = float(df["Ichi_B"].iloc[-1]) if is_finite(df["Ichi_B"].iloc[-1]) else None
     if is_finite(ichi_a) and is_finite(ichi_b):
@@ -1641,10 +1593,8 @@ def analyze_symbol(
     else:
         ichi_state = "데이터 축적 중"
 
-    # RSI 다이버전스 & 52주 고점 대비 낙폭 & 피보나치 되돌림
     div_msg = detect_rsi_divergence(df)
     hi_52w = float(df["High"].tail(252).max())
-    lo_52w = float(df["Low"].tail(252).min())
     dd_52w = (close - hi_52w) / hi_52w * 100.0 if hi_52w > 0 else 0.0
 
     fib_sub = df.tail(120)
@@ -1655,10 +1605,7 @@ def analyze_symbol(
     fib_500 = fib_hi - fib_diff * 0.500
     fib_618 = fib_hi - fib_diff * 0.618
 
-    # ==========================================================================
-    # 투명한 5개 항목 100점 스코어링 (스윙 / 장투 모드 가중치 차등)
-    # ==========================================================================
-    # 1) 추세 & 이평선 (만점 30)
+    # 1) 추세 & 이평선 (30점)
     p_trend = 10
     if is_finite(ma20):
         if above_ma20:
@@ -1681,14 +1628,14 @@ def analyze_symbol(
         if close >= ma200:
             p_trend += 2
         elif not is_swing and dd_52w <= -25:
-            p_trend += 1  # 장투 저평가 영역 보정
+            p_trend += 1
     if ichi_state.startswith("구름대 위"):
         p_trend += 2
     elif ichi_state.startswith("구름대 아래"):
         p_trend -= 2
     p_trend = int(np.clip(p_trend, 0, 30))
 
-    # 2) 모멘텀 & 탄력 (만점 25)
+    # 2) 모멘텀 & 탄력 (25점)
     p_mom = 12
     if is_finite(macd) and is_finite(macd_sig):
         if macd >= macd_sig:
@@ -1708,14 +1655,14 @@ def analyze_symbol(
             if 50 <= rsi <= 68:
                 p_mom += 4
             elif rsi > 74:
-                p_mom -= 5  # 과매수
+                p_mom -= 5
             elif rsi < 32:
-                p_mom += 1  # 단기 과매도 반등 여지
+                p_mom += 1
             elif rsi < 45:
                 p_mom -= 2
         else:
             if 32 <= rsi <= 52:
-                p_mom += 5  # 장투 매집 매력 구간
+                p_mom += 5
             elif rsi < 32:
                 p_mom += 3
             elif rsi > 70:
@@ -1726,7 +1673,7 @@ def analyze_symbol(
         p_mom -= 4
     p_mom = int(np.clip(p_mom, 0, 25))
 
-    # 3) 수급 & 캔들 패턴 (만점 20)
+    # 3) 수급 & 캔들 패턴 (20점)
     p_vol = 10
     if is_finite(vol_ratio):
         vr = float(vol_ratio)
@@ -1735,18 +1682,18 @@ def analyze_symbol(
         elif vr >= 1.2 and chg_pct > 0:
             p_vol += 3
         elif vr >= 1.5 and chg_pct < -1.0:
-            p_vol -= 6  # 대량 하락 거래
+            p_vol -= 6
         elif vr < 0.7 and chg_pct > 0:
-            p_vol -= 2  # 힘없는 반등
+            p_vol -= 2
         elif vr < 0.7 and chg_pct < 0 and is_finite(ma20) and close >= ma20:
-            p_vol += 2  # 거래량 마른 눌림목
+            p_vol += 2
     if "대량 거래 (매물 출회" in tail_signal:
         p_vol -= 4
     elif "긴 아래꼬리" in tail_signal:
         p_vol += 4
     p_vol = int(np.clip(p_vol, 0, 20))
 
-    # 4) 변동성 & 가격 위치 (만점 15)
+    # 4) 변동성 & 가격 위치 (15점)
     p_pos = 8
     overheat_limit = max(6.0, atr_pct * 2.3)
     if is_finite(ma20_disp):
@@ -1758,24 +1705,23 @@ def analyze_symbol(
             elif ma20_disp < -atr_pct * 2.2:
                 p_pos -= 2
         else:
-            if dd_52w <= -20 and dd_52w >= -65:
+            if -65 <= dd_52w <= -20:
                 p_pos += 4
-            elif is_finite(ma20_disp) and ma20_disp > overheat_limit:
+            elif ma20_disp > overheat_limit:
                 p_pos -= 5
     if is_finite(adx):
         if adx < 18:
-            p_pos -= 2  # 횡보장 속임수 경고
+            p_pos -= 2
         elif adx >= 25 and is_finite(plus_di) and is_finite(minus_di) and plus_di > minus_di:
             p_pos += 3
     if bb_squeeze:
-        p_pos += 2  # 에너지 응축
+        p_pos += 2
     p_pos = int(np.clip(p_pos, 0, 15))
 
-    # 5) 시장 환경 보정 (기본 5, 날씨 반영 0~10)
+    # 5) 시장 환경 보정 (10점)
     p_mkt = int(np.clip(5 + round(weather_delta * 0.5), 0, 10))
     total_score = int(np.clip(p_trend + p_mom + p_vol + p_pos + p_mkt, 0, 100))
 
-    # 신호등 종합 판정
     if is_finite(ma20_disp) and ma20_disp > max(8.0, atr_pct * 2.6) and (rsi or 50) > 69:
         verdict = "과열 · 추격 매수 주의"
         v_icon = "🟠"
@@ -1826,39 +1772,50 @@ def analyze_symbol(
     reward = max(target1 - entry1, 0.0)
     rr_ratio = reward / risk
 
-    # 사람 말로 된 6줄 상세 풀이
+    # 사전 문자열 포맷 (모든 파이썬 버전 호환 & NoneType 오류 차단)
     disp_txt = f"{ma20_disp:+.1f}%" if is_finite(ma20_disp) else "-"
+    w_rsi_part = f" (주봉 RSI {w_rsi:.1f})" if is_finite(w_rsi) else ""
+    above_word = "위" if above_ma20 else "아래"
+    rsi_txt = f"{rsi:.1f}" if is_finite(rsi) else "-"
+    vol_txt = f"{vol_ratio:.2f}배" if is_finite(vol_ratio) else "-"
+    adx_txt = f"{adx:.1f}" if is_finite(adx) else "-"
+    macd_state_txt = "시그널 상회" if (macd or 0) >= (macd_sig or 0) else "시그널 하회"
+    macd_short_txt = "상회" if (macd or 0) >= (macd_sig or 0) else "하회"
+    macd_zero_txt = "0선 위 강세권" if (macd or 0) >= 0 else "0선 아래 약세권"
+    macd_zero_short = "0선위" if (macd or 0) >= 0 else "0선아래"
+    if is_finite(adx) and adx < 18:
+        adx_note_txt = " (횡보장 속임수 주의)"
+    elif is_finite(adx) and adx >= 25:
+        adx_note_txt = " (추세 형성 중)"
+    else:
+        adx_note_txt = " (보통)"
+    bb_sq_txt = "에너지 응축(스퀴즈)" if bb_squeeze else "일반 폭"
+    bb_sq_short = "예" if bb_squeeze else "아니오"
+
     lines = [
         (
             "① 추세 · 큰 파도(주봉)",
-            f"주봉은 <b>{w_trend}</b>" + (f" (주봉 RSI {w_rsi:.1f})" if is_finite(w_rsi) else "")
-            + f", 일봉은 20일선 <b>{'위 ' + str(streak) + '일째' if above_ma20 else '아래 ' + str(streak) + '일째'}</b>"
-            + f" (기울기 {ma20_slope:+.2f}%) 입니다.",
+            f"주봉은 <b>{w_trend}</b>{w_rsi_part}, 일봉은 20일선 <b>{above_word} {streak}일째</b> (기울기 {ma20_slope:+.2f}%) 입니다.",
         ),
         (
             "② 가격 위치 · ATR 과열",
-            f"20일선 괴리율은 <b>{disp_txt}</b> (평소 일일 변동폭 ATR {atr_pct:.1f}% 기준 과열선 ±{overheat_limit:.1f}%)이며, "
-            f"52주 고점 대비 <b>{dd_52w:.1f}%</b> 위치입니다.",
+            f"20일선 괴리율은 <b>{disp_txt}</b> (평소 일일 변동폭 ATR {atr_pct:.1f}% 기준 과열선 ±{overheat_limit:.1f}%)이며, 52주 고점 대비 <b>{dd_52w:.1f}%</b> 위치입니다.",
         ),
         (
             "③ 상승 탄력 · 다이버전스",
-            f"RSI(14) <b>{rsi:.1f}</b> · MACD <b>{'시그널 상회' if (macd or 0) >= (macd_sig or 0) else '시그널 하회'}</b>"
-            + f" ({'0선 위 강세권' if (macd or 0) >= 0 else '0선 아래 약세권'}) · 다이버전스: <b>{div_msg}</b>.",
+            f"RSI(14) <b>{rsi_txt}</b> · MACD <b>{macd_state_txt}</b> ({macd_zero_txt}) · 다이버전스: <b>{div_msg}</b>.",
         ),
         (
             "④ 거래량 · 캔들 꼬리",
-            f"거래량은 {vol_note} <b>{f'{vol_ratio:.2f}배' if is_finite(vol_ratio) else '-'}</b>이며, 오늘 캔들 형태는 <b>{tail_signal}</b> 입니다.",
+            f"거래량은 {vol_note} <b>{vol_txt}</b>이며, 오늘 캔들 형태는 <b>{tail_signal}</b> 입니다.",
         ),
         (
             "⑤ 횡보장 · 응축 · 구름대",
-            f"ADX 추세 강도 <b>{f'{adx:.1f}' if is_finite(adx) else '-'}</b>"
-            + (" (횡보장 속임수 주의)" if is_finite(adx) and adx < 18 else " (추세 형성 중)" if is_finite(adx) and adx >= 25 else " (보통)")
-            + f" · 볼린저밴드 <b>{'에너지 응축(스퀴즈)' if bb_squeeze else '일반 폭'}</b> · 일목 <b>{ichi_state}</b>.",
+            f"ADX 추세 강도 <b>{adx_txt}</b>{adx_note_txt} · 볼린저밴드 <b>{bb_sq_txt}</b> · 일목 <b>{ichi_state}</b>.",
         ),
         (
             "⑥ 핵심 가격 · 손익비 전략",
-            f"2차 눌림목 <b>{fmt_price(entry2, cur)}</b> / 1차 목표 저항선 <b>{fmt_price(target1, cur)}</b> / "
-            f"추세 이탈 경고선 <b>{fmt_price(stop_loss, cur)}</b> (예상 손익비 <b>1 : {rr_ratio:.2f}</b>).",
+            f"2차 눌림목 <b>{fmt_price(entry2, cur)}</b> / 1차 목표 저항선 <b>{fmt_price(target1, cur)}</b> / 추세 이탈 경고선 <b>{fmt_price(stop_loss, cur)}</b> (예상 손익비 <b>1 : {rr_ratio:.2f}</b>).",
         ),
     ]
 
@@ -1867,10 +1824,10 @@ def analyze_symbol(
         f"- 종목: {label} ({symbol}, {market}) / 기준일: {last_date_str}\n"
         f"- 현재가: {fmt_price(close, cur)} (전일비 {chg_pct:+.2f}%) | 시장날씨: {weather_level}\n"
         f"- 종합점수: {total_score}/100 ({verdict}) [추세 {p_trend}/30 · 모멘텀 {p_mom}/25 · 수급 {p_vol}/20 · 위치 {p_pos}/15 · 환경 {p_mkt}/10]\n"
-        f"- 주봉: {w_trend} | 일봉 20일선: {'위' if above_ma20 else '아래'} {streak}일째 (괴리 {disp_txt}, 기울기 {ma20_slope:+.2f}%)\n"
-        f"- RSI(14): {rsi:.1f if is_finite(rsi) else 0} | MACD: {'상회' if (macd or 0)>=(macd_sig or 0) else '하회'} ({'0선위' if (macd or 0)>=0 else '0선아래'}) | 다이버전스: {div_msg}\n"
-        f"- 거래량: {f'{vol_ratio:.2f}배' if is_finite(vol_ratio) else '-'} ({vol_note}) | 캔들: {tail_signal}\n"
-        f"- ADX: {f'{adx:.1f}' if is_finite(adx) else '-'} | ATR: {atr_pct:.1f}% | BB 스퀴즈: {'예' if bb_squeeze else '아니오'} | 일목: {ichi_state}\n"
+        f"- 주봉: {w_trend} | 일봉 20일선: {above_word} {streak}일째 (괴리 {disp_txt}, 기울기 {ma20_slope:+.2f}%)\n"
+        f"- RSI(14): {rsi_txt} | MACD: {macd_short_txt} ({macd_zero_short}) | 다이버전스: {div_msg}\n"
+        f"- 거래량: {vol_txt} ({vol_note}) | 캔들: {tail_signal}\n"
+        f"- ADX: {adx_txt} | ATR: {atr_pct:.1f}% | BB 스퀴즈: {bb_sq_short} | 일목: {ichi_state}\n"
         f"- 52주고점 대비: {dd_52w:.1f}% | 피보나치(38.2/50/61.8%): {fmt_plain_num(fib_382, cur)} / {fmt_plain_num(fib_500, cur)} / {fmt_plain_num(fib_618, cur)}\n"
         f"- 분할가격: 1차 {fmt_price(entry1, cur)} / 2차눌림 {fmt_price(entry2, cur)} / 1차목표 {fmt_price(target1, cur)} / 경고선 {fmt_price(stop_loss, cur)} (손익비 1:{rr_ratio:.2f})\n"
         f"-> 위 차트 수치와 최신 뉴스·실적·리스크를 합쳐서 진입/대응 의견을 정리해줘."
@@ -2020,7 +1977,6 @@ def render_tradingview_chart(
                     {"time": t, "value": mh, "color": "rgba(240,68,82,0.55)" if mh >= 0 else "rgba(49,130,246,0.55)"}
                 )
 
-        # 최근 150봉 마커 (깔끔하게 표시)
         if i >= max(0, len(times) - 150):
             if "MA20_Break_Up" in sub.columns and bool(sub["MA20_Break_Up"].iloc[i]):
                 markers.append({"time": t, "position": "belowBar", "color": "#20C997", "shape": "arrowUp", "text": "20돌파"})
@@ -2261,7 +2217,6 @@ if (typeof LightweightCharts === 'undefined') {{
     allCharts.push(macdChart);
   }}
 
-  // 모든 패널 줌/스크롤 동기화
   let isSyncing = false;
   allCharts.forEach((src, i) => {{
     src.timeScale().subscribeVisibleLogicalRangeChange(r => {{
@@ -2274,7 +2229,6 @@ if (typeof LightweightCharts === 'undefined') {{
     }});
   }});
 
-  // 상단 실시간 OHLC HUD
   const fmtNum = (n) => {{
     if (n === undefined || n === null || isNaN(n)) return '-';
     if (P.currency === 'KRW' || P.currency === 'JPY') {{
@@ -2304,7 +2258,6 @@ if (typeof LightweightCharts === 'undefined') {{
     if (d) setHud(param.time, d);
   }});
 
-  // 기간 원클릭 줌
   const setBars = (n) => {{
     const total = P.candles.length;
     if (n >= total) {{
@@ -2322,7 +2275,6 @@ if (typeof LightweightCharts === 'undefined') {{
     }});
   }});
 
-  // 화면 회전·리사이즈 대응
   const ro = new ResizeObserver(() => {{
     const w = Math.max(260, document.getElementById('wrap').clientWidth - 22);
     allCharts.forEach(ch => ch.applyOptions({{ width: w }}));
@@ -2435,7 +2387,7 @@ def render_plotly_chart(
 
 
 # ==============================================================================
-# 8. 뉴스 · 신기술 레이더 (RSS 표준 라이브러리 파싱 + HN API) & SEC 공시
+# 8. 뉴스 · 신기술 레이더 & SEC 공시
 # ==============================================================================
 @st.cache_data(ttl=600, show_spinner=False)
 def fetch_google_news(query: str, lang: str = "ko", limit: int = 8) -> List[Dict]:
@@ -2540,7 +2492,7 @@ def fetch_sec_filings(symbol: str, limit: int = 16) -> Tuple[List[Dict], str]:
 
 
 # ==============================================================================
-# 9. 사이드바 (고정 관심 종목 + 내 포트폴리오 + 차트 세부 옵션)
+# 9. 사이드바
 # ==============================================================================
 with st.sidebar:
     st.markdown('<div style="font-size:0.95rem;font-weight:800;margin-bottom:4px;">📌 고정 관심 종목</div>', unsafe_allow_html=True)
@@ -2580,8 +2532,9 @@ with st.sidebar:
             short_lbl = pitem["label"]
             if len(short_lbl) > 18:
                 short_lbl = short_lbl[:17] + "…"
+            dot_prefix = "● " if is_cur else ""
             if st.button(
-                f"{'● ' if is_cur else ''}{short_lbl}",
+                f"{dot_prefix}{short_lbl}",
                 key=f"pf_sel_{pitem['symbol']}_{idx}",
                 width="stretch",
                 type="primary" if is_cur else "secondary",
@@ -2630,7 +2583,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 통합 검색 바
 with st.form("main_search_form", clear_on_submit=False):
     sc1, sc2 = st.columns([4.6, 1.25])
     with sc1:
@@ -2647,7 +2599,6 @@ with st.form("main_search_form", clear_on_submit=False):
         st.session_state["pending_nav_tab"] = "📊 차트 정밀 진단"
         st.rerun()
 
-# 네비게이션 탭 & 스윙/장투 모드 스위치
 nav_col, mode_col = st.columns([3.0, 2.0])
 with nav_col:
     active_tab = st.radio(
@@ -2666,7 +2617,6 @@ with mode_col:
         label_visibility="collapsed",
     )
 
-# 글로벌 시장 날씨 & 8대 지표 (나스닥, S&P500, 코스피, 코스닥, 비트코인, 환율 2종, VIX)
 overview = fetch_market_overview()
 w_info = overview["weather"]
 m_map = overview["metrics"]
@@ -2753,7 +2703,6 @@ if active_tab == "📊 차트 정밀 진단":
 
     in_pf = any(x["symbol"] == sel_sym for x in st.session_state["portfolio"])
 
-    # 종목 히어로 카드
     hc1, hc2 = st.columns([4.2, 1.3])
     with hc1:
         st.markdown(
@@ -2780,7 +2729,6 @@ if active_tab == "📊 차트 정밀 진단":
                 save_json_file(WATCHLIST_PATH, st.session_state["portfolio"])
                 st.rerun()
 
-    # 레버리지 ETF 경고 & 기초자산 원클릭 이동
     if sel_sym.upper() in LEVERAGE_MAP:
         base_sym, base_lbl = LEVERAGE_MAP[sel_sym.upper()]
         lc1, lc2 = st.columns([4.2, 1.3])
@@ -2796,7 +2744,6 @@ if active_tab == "📊 차트 정밀 진단":
                 st.session_state["pending_select_item"] = {"symbol": base_sym, "label": base_lbl, "market": b_mkt}
                 st.rerun()
 
-    # 신호등 종합 판정 박스
     vc = res["v_color"]
     st.markdown(
         f'<div class="verdict-box" style="border-color:{vc}55;background:linear-gradient(135deg, {vc}14 0%, #17171C 68%);">'
@@ -2809,7 +2756,6 @@ if active_tab == "📊 차트 정밀 진단":
         unsafe_allow_html=True,
     )
 
-    # 5대 항목 점수 분해 게이지
     p_html = "".join(
         f'<div class="pillar-card">'
         f'<div class="pillar-name"><span>{html.escape(nm)}</span><span class="pillar-val">{val}/{mx}</span></div>'
@@ -2819,7 +2765,6 @@ if active_tab == "📊 차트 정밀 진단":
     )
     st.markdown(f'<div class="pillar-grid">{p_html}</div>', unsafe_allow_html=True)
 
-    # 분할 진입 · 목표 저항 · 경고선 · 손익비 (ATR 맞춤 자동 계산)
     cur = res["currency"]
     e2_pct = (res["entry2"] - res["price"]) / res["price"] * 100.0
     t1_pct = (res["target1"] - res["price"]) / res["price"] * 100.0
@@ -2836,7 +2781,6 @@ if active_tab == "📊 차트 정밀 진단":
         unsafe_allow_html=True,
     )
 
-    # 보유 평단가 대응 진단 (선택 입력)
     saved_h = st.session_state["holdings"].get(sel_sym)
     if saved_h and is_finite(saved_h):
         avg_p = float(saved_h)
@@ -2879,7 +2823,6 @@ if active_tab == "📊 차트 정밀 진단":
                 msg = f"현재 **{pnl:+.1f}% 수익권**입니다. 추세 이탈 경고선 **{fmt_price(res['stop_loss'], cur)}** 이탈 여부를 기준으로 분할 익절·트레일링 대응이 유리합니다."
             st.info(msg)
 
-    # 메인 인터랙티브 차트 (선택된 봉 주기)
     st.markdown(f'<div class="section-hdr">📈 {html.escape(res["label"])} {tf_label} 차트 · 모바일 터치/핀치 줌 지원</div>', unsafe_allow_html=True)
 
     if tf_code == "1d":
@@ -2898,13 +2841,16 @@ if active_tab == "📊 차트 정밀 진단":
             macd_signal=int(macd_signal),
         )
 
-    plines = [
-        {"price": res["target1"], "color": "#38BDF8", "title": "1차목표"},
-        {"price": res["entry2"], "color": "#20C997", "title": "2차눌림"},
-        {"price": res["stop_loss"], "color": "#F04452", "title": "경고선"},
-    ]
+    plines = []
+    for _p_val, _p_clr, _p_lbl in (
+        (res["target1"], "#38BDF8", "1차목표"),
+        (res["entry2"], "#20C997", "2차눌림"),
+        (res["stop_loss"], "#F04452", "경고선"),
+    ):
+        if is_finite(_p_val):
+            plines.append({"price": float(_p_val), "color": _p_clr, "title": _p_lbl})
     if avg_p and avg_p > 0:
-        plines.append({"price": avg_p, "color": "#FBBF24", "title": "내평단"})
+        plines.append({"price": float(avg_p), "color": "#FBBF24", "title": "내평단"})
 
     if chart_engine.startswith("터치"):
         render_tradingview_chart(
@@ -2932,32 +2878,43 @@ if active_tab == "📊 차트 정밀 진단":
             price_lines=plines,
         )
 
-    # 핵심 보조지표 요약 6칸
+    # 핵심 보조지표 6칸 (백슬래시 없는 안전한 사전 포맷)
+    rsi_val_txt = f"{res['rsi']:.1f}" if is_finite(res["rsi"]) else "-"
+    vol_val_txt = f"{res['vol_ratio']:.2f}배" if is_finite(res["vol_ratio"]) else "-"
+    adx_val_txt = f"{res['adx']:.1f}" if is_finite(res["adx"]) else "-"
+    if res["bb_squeeze"]:
+        bb_desc_txt = "볼린저 스퀴즈 응축"
+    elif is_finite(res["bb_pctb"]):
+        bb_desc_txt = f"BB %B {res['bb_pctb']:.1f}%"
+    else:
+        bb_desc_txt = "-"
+    ma20_side_txt = "위" if res["above_ma20"] else "아래"
+    fib_382_txt = fmt_plain_num(res["fib_382"], cur)
+    fib_500_txt = fmt_plain_num(res["fib_500"], cur)
+    fib_618_txt = fmt_plain_num(res["fib_618"], cur)
+
     st.markdown(
         '<div class="tech-grid">'
-        f'<div class="tech-card"><div class="tech-lbl">주봉 · 일봉 2중 검증</div><div class="tech-val">{html.escape(res["w_trend"])}</div><div class="tech-desc">20일선 {"위" if res["above_ma20"] else "아래"} {res["streak"]}일 · 기울기 {res["ma20_slope"]:+.2f}%</div></div>'
-        f'<div class="tech-card"><div class="tech-lbl">RSI(14) · 다이버전스</div><div class="tech-val">{f"{res[\"rsi\"]:.1f}" if is_finite(res["rsi"]) else "-"}</div><div class="tech-desc">{html.escape(res["div_msg"])}</div></div>'
-        f'<div class="tech-card"><div class="tech-lbl">거래량 · 캔들 꼬리</div><div class="tech-val">{f"{res[\"vol_ratio\"]:.2f}배" if is_finite(res["vol_ratio"]) else "-"}</div><div class="tech-desc">{html.escape(res["tail_signal"])}</div></div>'
-        f'<div class="tech-card"><div class="tech-lbl">ADX 추세 강도 · BB 폭</div><div class="tech-val">{f"{res[\"adx\"]:.1f}" if is_finite(res["adx"]) else "-"}</div><div class="tech-desc">{"볼린저 스퀴즈 응축" if res["bb_squeeze"] else f"BB %B {res[\"bb_pctb\"]:.1f}%" if is_finite(res["bb_pctb"]) else "-"}</div></div>'
+        f'<div class="tech-card"><div class="tech-lbl">주봉 · 일봉 2중 검증</div><div class="tech-val">{html.escape(res["w_trend"])}</div><div class="tech-desc">20일선 {ma20_side_txt} {res["streak"]}일 · 기울기 {res["ma20_slope"]:+.2f}%</div></div>'
+        f'<div class="tech-card"><div class="tech-lbl">RSI(14) · 다이버전스</div><div class="tech-val">{html.escape(rsi_val_txt)}</div><div class="tech-desc">{html.escape(res["div_msg"])}</div></div>'
+        f'<div class="tech-card"><div class="tech-lbl">거래량 · 캔들 꼬리</div><div class="tech-val">{html.escape(vol_val_txt)}</div><div class="tech-desc">{html.escape(res["tail_signal"])}</div></div>'
+        f'<div class="tech-card"><div class="tech-lbl">ADX 추세 강도 · BB 폭</div><div class="tech-val">{html.escape(adx_val_txt)}</div><div class="tech-desc">{html.escape(bb_desc_txt)}</div></div>'
         f'<div class="tech-card"><div class="tech-lbl">일목균형표 구름대</div><div class="tech-val" style="font-size:0.93rem;">{html.escape(res["ichi_state"])}</div><div class="tech-desc">52주 고점 대비 {res["dd_52w"]:.1f}%</div></div>'
-        f'<div class="tech-card"><div class="tech-lbl">피보나치 되돌림 (120봉)</div><div class="tech-val" style="font-size:0.89rem;">{html.escape(fmt_plain_num(res["fib_382"], cur))} / {html.escape(fmt_plain_num(res["fib_500"], cur))}</div><div class="tech-desc">38.2% · 50% · 61.8%({html.escape(fmt_plain_num(res["fib_618"], cur))})</div></div>'
+        f'<div class="tech-card"><div class="tech-lbl">피보나치 되돌림 (120봉)</div><div class="tech-val" style="font-size:0.89rem;">{html.escape(fib_382_txt)} / {html.escape(fib_500_txt)}</div><div class="tech-desc">38.2% · 50% · 61.8%({html.escape(fib_618_txt)})</div></div>'
         '</div>',
         unsafe_allow_html=True,
     )
 
-    # 사람 말로 된 6줄 상세 풀이
     rows_html = "".join(
         f'<div class="diag-row"><span class="diag-key">{html.escape(k)}</span>{body}</div>'
         for k, body in res["lines"]
     )
     st.markdown(f'<div class="diag-card"><div class="diag-title">🗣️ 차트를 말로 풀어드리면 (6줄 정밀 풀이)</div>{rows_html}</div>', unsafe_allow_html=True)
 
-    # Gemini 채팅창 복사 박스
     with st.expander("💬 Gemini 채팅창에 보내기 (차트 + 최신 뉴스·재료 통합 검증)", expanded=False):
         st.caption("오른쪽 위 복사 버튼을 눌러 Gemini 채팅창에 그대로 붙여넣으세요.")
         st.code(res["gemini_prompt"], language="text")
 
-    # 최근 데이터 표 & CSV 다운로드
     with st.expander("📋 최근 차트 데이터 보기 / CSV 다운로드", expanded=False):
         show_cols = [c for c in ["Open", "High", "Low", "Close", "Volume", "MA20", "RSI", "MACD", "ATR_Pct", "ADX"] if c in chart_df.columns]
         recent_df = chart_df[show_cols].tail(40).iloc[::-1]
@@ -3020,6 +2977,8 @@ elif active_tab == "🚦 포트폴리오 신호판":
     )
 
     for r in results:
+        r_rsi_txt = f"{r['rsi']:.1f}" if is_finite(r["rsi"]) else "-"
+        r_side_txt = "위" if r["above_ma20"] else "아래"
         cc1, cc2 = st.columns([4.4, 1.3])
         with cc1:
             st.markdown(
@@ -3031,8 +2990,8 @@ elif active_tab == "🚦 포트폴리오 신호판":
                 f'</div>'
                 f'<div class="item-meta" style="margin-top:7px;">'
                 f'현재가 <b style="color:#F2F4F6;">{html.escape(fmt_price(r["price"], r["currency"]))}</b> ({r["chg_pct"]:+.2f}%) · '
-                f'주봉 <b>{html.escape(r["w_trend"])}</b> · 20선 {"위" if r["above_ma20"] else "아래"} {r["streak"]}일 · '
-                f'RSI {f"{r[\"rsi\"]:.1f}" if is_finite(r["rsi"]) else "-"} · 손익비 1:{r["rr_ratio"]:.2f}'
+                f'주봉 <b>{html.escape(r["w_trend"])}</b> · 20선 {r_side_txt} {r["streak"]}일 · '
+                f'RSI {r_rsi_txt} · 손익비 1:{r["rr_ratio"]:.2f}'
                 f'</div>'
                 f'<div class="bar-bg"><div class="bar-fill" style="width:{r["total_score"]}%;background:{r["v_color"]};"></div></div>'
                 f'</div>',
@@ -3120,7 +3079,7 @@ elif active_tab == "📰 뉴스 · 신기술 레이더":
 
 
 # ==============================================================================
-# TAB 4: SEC 공시 (Form 144 / Form 4 / 8-K / 10-Q / 10-K 자동 구분)
+# TAB 4: SEC 공시
 # ==============================================================================
 elif active_tab == "🏛️ SEC 공시":
     st.markdown(f'<div class="section-hdr">🏛️ 미국 SEC EDGAR 공시 ({html.escape(sel_lbl)})</div>', unsafe_allow_html=True)
