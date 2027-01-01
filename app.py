@@ -497,10 +497,11 @@ def apply_custom_css() -> None:
         }}
         #MainMenu {{visibility: hidden;}}
         footer {{visibility: hidden;}}
-        .block-container {{
-            padding-top: 1.15rem;
+        .block-container, div[data-testid="stMainBlockContainer"] {{
+            padding-top: 4.5rem !important;
             padding-bottom: 2.5rem;
             max-width: 1380px;
+        }}
         }}
         .dh-card {{
             background: {p['card']};
@@ -523,13 +524,13 @@ def apply_custom_css() -> None:
             padding: 10px 12px;
             margin-bottom: 8px;
         }}
-        .dh-badge {{
+.dh-badge {{
             display: inline-block;
-            padding: 3px 9px;
+            padding: 2px 7px;
             border-radius: 999px;
-            font-size: 0.76rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            margin-right: 5px;
+            margin-right: 4px;
             margin-bottom: 4px;
             background: {p['pill_bg']};
             color: {p['text']};
