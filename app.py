@@ -548,8 +548,23 @@ def apply_custom_css() -> None:
             background-color: {p['card']};
             border-right: 1px solid {p['border']};
         }}
-        #MainMenu {{visibility: hidden;}}
-        footer {{visibility: hidden;}}
+        #MainMenu,
+     div[data-testid="stMainMenu"],
+     div[data-testid="stToolbarActions"],
+     div[data-testid="stAppDeployButton"],
+     .stAppDeployButton,
+     .stDeployButton,
+     div[data-testid="stDecoration"],
+     header[data-testid="stHeader"] a[href*="github.com"] {{
+         display: none !important;
+     }}
+     header[data-testid="stHeader"] {{
+         background: transparent !important;
+     }}
+     footer {{
+         visibility: hidden;
+         height: 0 !important;
+     }}
         .block-container, div[data-testid="stMainBlockContainer"] {{
             padding-top: 4.4rem !important;
             padding-bottom: 2.5rem;
